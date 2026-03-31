@@ -43,10 +43,6 @@ const UserSchema = new mongoose.Schema({
         minlength: 6,
         select:false
     },
-    picture : {
-        type: String,
-        default: 'https://drive.google.com/uc?export=view&id=1lB7fw5c1ZdP_Xb3TGQg4M2JGyfYP-y6O'
-    },
     resetPasswordToken: String,
     resetPasswordExpire: Date,
     createdAt: {

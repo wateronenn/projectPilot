@@ -1,41 +1,33 @@
-const express = require('express');
 const dotenv = require('dotenv');
-const connectDB = require('./config/db');
-const cookieParser = require('cookie-parser')
-const helmet = require('helmet');
-const rateLimit = require('express-rate-limit');
-const hpp = require('hpp');
+const express = require('express');
 const cors = require('cors');
+const connectDB = require('./config/db');
+
+const swaggerUi = require('swagger-ui-express');
+const swaggerSpec = require('./config/swagger');
+
+const projectRoutes = require('./routes/projectRoutes');
+const taskRoutes = require('./routes/taskRoutes');
+const authRoutes = require('./routes/authRoutes')
 dotenv.config({path : './config/config.env'});
+
+const app = express();
 
 connectDB();
 
-const limiter = rateLimit({
-    windowMs : 10*60*1000, //10 mins,
-    max : 1000000
-});
-
-const app = express();
-app.use(helmet());
-app.use(express.json());
-app.use(cookieParser());
-app.use(xss());
-app.use(limiter);
-app.use(hpp());
 app.use(cors());
-const project = require('./routes/projectRoutes');
-const auth = require('./routes/authRoutes');
-const tasks = require('./routes/taskRoutes');
-app.use('/api/v1/project',project);
-app.use('/api/v1/auth',auth);
-app.use('/api/v1/task',tasks);
+app.use(express.json());
 
-app.set('query parser','extended');
+// Swagger
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
-const PORT = process.env.PORT || 5000; //change to 5003 in macOS
-const server  = app.listen(PORT,console.log('Server is running in : ', process.env.NODE_ENV,' mode_on_port : ', PORT));
+// Routes
+app.use('/api/projects', projectRoutes);
+app.use('/api/tasks', taskRoutes);
+app.use('/api/auth', authRoutes);
 
-process.on('unhandledRejection', ( err,promise) => {
-    console.log(`Error:${err.message}`);
-    server.close(()=>process.exit(1));
-})
+const PORT = process.env.PORT || 5000;
+
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});
